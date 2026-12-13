@@ -28,7 +28,7 @@ st.set_page_config(
 
 
 # ==============================================================================
-# HELPER FORMAT ANGKA INDONESIA & TEMA PLOTLY
+# HELPER FORMAT ANGKA INDONESIA & TEMA PLOTLY DARK GLASS
 # ==============================================================================
 def fmt_int(nilai: float) -> str:
     """Format bilangan bulat dengan pemisah ribuan titik (contoh: 1.234.567)."""
@@ -52,32 +52,32 @@ PROV_ORDER = [
     "Sumatera Utara",
 ]
 PROV_COLORS = {
-    "Aceh": "#1B4332",
-    "Bengkulu": "#40916C",
-    "Jambi": "#D97706",
-    "Lampung": "#B45309",
-    "Riau": "#0F766E",
-    "Sumatera Barat": "#2D6A4F",
-    "Sumatera Selatan": "#1D4ED8",
-    "Sumatera Utara": "#475569",
+    "Aceh": "#38BDF8",
+    "Bengkulu": "#10B981",
+    "Jambi": "#FB923C",
+    "Lampung": "#F59E0B",
+    "Riau": "#22D3EE",
+    "Sumatera Barat": "#34D399",
+    "Sumatera Selatan": "#60A5FA",
+    "Sumatera Utara": "#A78BFA",
 }
 
-COLOR_LR = "#1D4ED8"
-COLOR_RF = "#1B4332"
+COLOR_LR = "#38BDF8"
+COLOR_RF = "#10B981"
 
 
 def style_plotly(fig: go.Figure, height: int = 390, legend_horizontal: bool = False) -> go.Figure:
-    """Menerapkan tema Plotly editorial yang bersih dengan format angka Indonesia."""
+    """Menerapkan tema Plotly dark glassmorphism dengan format angka Indonesia."""
     layout_kwargs = dict(
-        template="plotly_white",
+        template="plotly_dark",
         height=height,
-        font=dict(family="Plus Jakarta Sans, Inter, sans-serif", size=12, color="#374151"),
-        title_font=dict(size=14, color="#111827"),
+        font=dict(family="Inter, sans-serif", size=12, color="#CBD5E1"),
+        title_font=dict(size=14, color="#F8FAFC"),
         separators=",.",
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
-        margin=dict(l=48, r=24, t=52, b=44),
-        hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#E5E7EB", font_size=12),
+        paper_bgcolor="rgba(11, 33, 56, 0.72)",
+        plot_bgcolor="rgba(6, 20, 38, 0.55)",
+        margin=dict(l=48, r=24, t=54, b=44),
+        hoverlabel=dict(bgcolor="#0B2138", bordercolor="#38BDF8", font_color="#F8FAFC", font_size=12),
     )
     if legend_horizontal:
         layout_kwargs["legend"] = dict(
@@ -89,239 +89,299 @@ def style_plotly(fig: go.Figure, height: int = 390, legend_horizontal: bool = Fa
             title_text="",
         )
     fig.update_layout(**layout_kwargs)
-    fig.update_xaxes(showgrid=True, gridcolor="#F3F4F6", zeroline=False, linecolor="#E5E7EB")
-    fig.update_yaxes(showgrid=True, gridcolor="#F3F4F6", zeroline=False, linecolor="#E5E7EB")
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor="rgba(148, 163, 184, 0.14)",
+        zeroline=False,
+        linecolor="rgba(56, 189, 248, 0.25)",
+        tickfont=dict(color="#94A3B8"),
+    )
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="rgba(148, 163, 184, 0.14)",
+        zeroline=False,
+        linecolor="rgba(56, 189, 248, 0.25)",
+        tickfont=dict(color="#94A3B8"),
+    )
     return fig
 
 
 # ==============================================================================
-# CSS KUSTOM — GAYA EDITORIAL & MINIMALIS
+# CSS KUSTOM — DARK GLASSMORPHIC COMMAND CENTER (MIDNIGHT NAVY + CYAN GLOW)
 # ==============================================================================
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
     html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        color: #111827;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: #F8FAFC;
+    }
+
+    .stApp {
+        background: radial-gradient(circle at 15% 10%, #0D2847 0%, #061426 45%, #020B18 100%);
+    }
+
+    section[data-testid="stSidebar"] {
+        background: #051121;
+        border-right: 1px solid rgba(56, 189, 248, 0.18);
     }
 
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
 
     .block-container {
-        max-width: 1220px;
-        padding-top: 1.6rem;
+        max-width: 1260px;
+        padding-top: 1.4rem;
         padding-bottom: 2.5rem;
     }
 
-    /* Header Tipografis */
-    .page-header {
-        padding-bottom: 1.15rem;
-        margin-bottom: 1.25rem;
-        border-bottom: 1px solid #E5E7EB;
+    /* Header Command Center */
+    .cc-header {
+        background: rgba(11, 33, 56, 0.78);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 16px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.15rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 22px rgba(56, 189, 248, 0.08);
+        backdrop-filter: blur(10px);
     }
-    .header-kicker {
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #1B4332;
-        margin-bottom: 0.35rem;
-    }
-    .header-title {
-        font-size: 1.7rem;
+    .cc-title {
+        font-size: 1.5rem;
         font-weight: 700;
-        color: #111827;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
-        margin: 0 0 0.4rem 0;
+        color: #FFFFFF;
+        margin: 0 0 0.2rem 0;
+        letter-spacing: -0.01em;
     }
-    .header-meta {
-        font-size: 0.9rem;
-        color: #6B7280;
+    .cc-subtitle {
+        font-size: 0.88rem;
+        color: #94A3B8;
         margin: 0;
     }
-    .header-meta strong {
-        color: #374151;
+    .cc-pill {
+        background: rgba(15, 42, 70, 0.9);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: #E0F2FE;
+        font-size: 0.8rem;
         font-weight: 600;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
     }
 
-    /* Kartu KPI Minimalis */
+    /* Kartu KPI Bento Glass */
     .kpi-card {
-        background: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 10px;
+        background: rgba(11, 33, 56, 0.78);
+        border: 1px solid rgba(56, 189, 248, 0.26);
+        border-radius: 14px;
         padding: 1.05rem 1.15rem;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
         height: 100%;
     }
-    .kpi-card.highlight {
-        border-color: #BBF7D0;
-        background: #F7FBF8;
+    .kpi-card.emerald {
+        border-color: rgba(16, 185, 129, 0.45);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28), 0 0 16px rgba(16, 185, 129, 0.12);
+    }
+    .kpi-card.amber {
+        border-color: rgba(251, 146, 60, 0.45);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28), 0 0 16px rgba(251, 146, 60, 0.1);
     }
     .kpi-label {
         font-size: 0.76rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #6B7280;
-        margin-bottom: 0.45rem;
+        letter-spacing: 0.05em;
+        color: #94A3B8;
+        margin-bottom: 0.4rem;
     }
     .kpi-value {
-        font-size: 1.55rem;
+        font-size: 1.6rem;
         font-weight: 700;
-        color: #111827;
+        color: #FFFFFF;
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
-        margin-bottom: 0.3rem;
+        margin-bottom: 0.28rem;
     }
-    .kpi-card.highlight .kpi-value {
-        color: #1B4332;
-    }
-    .kpi-sub {
+    .kpi-delta-cyan {
         font-size: 0.8rem;
-        color: #6B7280;
+        font-weight: 500;
+        color: #38BDF8;
+    }
+    .kpi-delta-emerald {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #34D399;
+    }
+    .kpi-delta-amber {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #FB923C;
     }
 
-    /* Kartu Konten */
-    .editorial-card {
-        background: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 10px;
+    /* Kartu Bento Konten */
+    .glass-card {
+        background: rgba(11, 33, 56, 0.76);
+        border: 1px solid rgba(56, 189, 248, 0.24);
+        border-radius: 14px;
         padding: 1.15rem 1.3rem;
         margin-bottom: 0.9rem;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
     }
-    .editorial-card.tinted {
-        background: #F6F8F6;
-        border-color: #E2E8E2;
+    .glass-card.accent-emerald {
+        border-color: rgba(16, 185, 129, 0.4);
     }
-    .editorial-card h4 {
+    .glass-card h4 {
         margin: 0 0 0.5rem 0;
-        color: #111827;
+        color: #38BDF8;
         font-size: 0.98rem;
         font-weight: 600;
     }
-    .editorial-card p, .editorial-card li {
+    .glass-card.accent-emerald h4 {
+        color: #34D399;
+    }
+    .glass-card p, .glass-card li {
         font-size: 0.9rem;
         line-height: 1.6;
-        color: #374151;
+        color: #CBD5E1;
         margin-bottom: 0.35rem;
+    }
+    .glass-card strong {
+        color: #FFFFFF;
     }
 
     /* Kartu Hasil Prediksi */
     .pred-card {
-        background: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 10px;
+        background: rgba(11, 33, 56, 0.82);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 14px;
         padding: 1.2rem 1.3rem;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     }
     .pred-card.best {
-        border-color: #A7F3D0;
-        background: #F7FBF8;
+        border-color: rgba(16, 185, 129, 0.55);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 18px rgba(16, 185, 129, 0.14);
+    }
+    .pred-card.diff {
+        border-color: rgba(251, 146, 60, 0.45);
     }
     .pred-model {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #6B7280;
-        margin-bottom: 0.4rem;
+        letter-spacing: 0.05em;
+        color: #94A3B8;
+        margin-bottom: 0.35rem;
     }
     .pred-card.best .pred-model {
-        color: #1B4332;
+        color: #34D399;
+    }
+    .pred-card.diff .pred-model {
+        color: #FB923C;
     }
     .pred-number {
         font-size: 1.75rem;
         font-weight: 700;
-        color: #111827;
+        color: #FFFFFF;
         font-variant-numeric: tabular-nums;
         line-height: 1.2;
     }
     .pred-unit {
         font-size: 0.82rem;
-        color: #6B7280;
+        color: #94A3B8;
         margin-top: 0.25rem;
     }
 
-    /* Catatan di bawah grafik/tabel */
+    /* Catatan interpretasi */
     .chart-note {
-        background: #F9FAFB;
-        border-left: 2px solid #9CA3AF;
+        background: rgba(11, 33, 56, 0.65);
+        border-left: 3px solid #38BDF8;
         padding: 0.6rem 0.9rem;
-        border-radius: 0 6px 6px 0;
+        border-radius: 0 10px 10px 0;
         font-size: 0.85rem;
-        color: #4B5563;
+        color: #CBD5E1;
         line-height: 1.55;
         margin-top: 0.5rem;
         margin-bottom: 1.25rem;
     }
+    .chart-note strong {
+        color: #FFFFFF;
+    }
 
     /* Sub-judul seksi */
     .section-title {
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         font-weight: 600;
-        color: #111827;
-        margin: 1.25rem 0 0.65rem 0;
+        color: #F8FAFC;
+        margin: 1.2rem 0 0.65rem 0;
         padding-bottom: 0.35rem;
-        border-bottom: 1px solid #F3F4F6;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.18);
     }
 
-    /* Sidebar Minimalis */
-    .sidebar-section {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid #E5E7EB;
-        font-size: 0.86rem;
+    /* Sidebar Glass Blocks */
+    .sidebar-card {
+        background: rgba(15, 41, 66, 0.65);
+        border: 1px solid rgba(56, 189, 248, 0.22);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.85rem;
+        font-size: 0.85rem;
         line-height: 1.65;
-        color: #374151;
+        color: #CBD5E1;
     }
     .sidebar-label {
         font-size: 0.72rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #6B7280;
+        color: #38BDF8;
         margin-bottom: 0.35rem;
     }
 
-    /* Navigasi Tab bersih dengan garis bawah */
+    /* Dock Tab Pill Navigasi ala Command Center */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 1.25rem;
-        border-bottom: 1px solid #E5E7EB;
-        margin-bottom: 1rem;
+        gap: 0.5rem;
+        background: rgba(11, 33, 56, 0.65);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        padding: 0.4rem;
+        border-radius: 12px;
+        margin-bottom: 1.1rem;
     }
     .stTabs [data-baseweb="tab"] {
-        padding: 0.6rem 0.15rem;
+        padding: 0.5rem 0.95rem;
         font-weight: 500;
-        font-size: 0.9rem;
-        color: #6B7280;
-        background: transparent !important;
-        border-bottom: 2px solid transparent;
+        font-size: 0.88rem;
+        color: #94A3B8;
+        border-radius: 8px;
+        border: none !important;
     }
     .stTabs [aria-selected="true"] {
-        color: #1B4332 !important;
+        background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%) !important;
+        color: #FFFFFF !important;
         font-weight: 600 !important;
-        border-bottom: 2px solid #1B4332 !important;
+        box-shadow: 0 0 14px rgba(14, 165, 233, 0.45);
     }
 
     /* Footer */
     .app-footer {
-        margin-top: 2.75rem;
+        margin-top: 2.5rem;
         padding-top: 1rem;
-        border-top: 1px solid #E5E7EB;
+        border-top: 1px solid rgba(56, 189, 248, 0.18);
         display: flex;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.5rem;
         font-size: 0.8rem;
-        color: #6B7280;
+        color: #64748B;
     }
 
     @media (max-width: 768px) {
-        .header-title { font-size: 1.35rem; }
+        .cc-title { font-size: 1.25rem; }
         .kpi-value { font-size: 1.3rem; }
         .pred-number { font-size: 1.4rem; }
     }
@@ -360,13 +420,13 @@ rf_test_row = eval_df[(eval_df["Model"] == "Random Forest") & (eval_df["Data"] =
 lr_test_row = eval_df[(eval_df["Model"] == "Linear Regression") & (eval_df["Data"] == "Test")].iloc[0]
 
 # ==============================================================================
-# SIDEBAR MINIMALIS
+# SIDEBAR COMMAND CENTER
 # ==============================================================================
 with st.sidebar:
-    st.markdown("#### Padi Sumatera ML")
+    st.markdown("### Padi Sumatera Analytics")
     st.markdown(
         """
-        <div class="sidebar-section">
+        <div class="sidebar-card">
             <div class="sidebar-label">Identitas Project</div>
             <strong>Mata Kuliah:</strong> Pembelajaran Mesin<br>
             <strong>Mahasiswa:</strong> Ikhsan (3-TI-C)<br>
@@ -377,8 +437,8 @@ with st.sidebar:
     )
     st.markdown(
         f"""
-        <div class="sidebar-section">
-            <div class="sidebar-label">Ringkasan Data</div>
+        <div class="sidebar-card">
+            <div class="sidebar-label">Status Dataset</div>
             <strong>Data Asli:</strong> {len(df_raw)} baris<br>
             <strong>Siap Model:</strong> {len(X)} baris ({X.shape[1]} fitur)<br>
             <strong>Latih / Uji:</strong> {len(split_data['X_train'])} / {len(split_data['X_test'])} baris<br>
@@ -389,29 +449,30 @@ with st.sidebar:
     )
     st.markdown(
         """
-        <div class="sidebar-section" style="border-bottom: none;">
-            <div class="sidebar-label">Algoritma</div>
-            Multiple Linear Regression<br>
-            Random Forest Regressor
+        <div class="sidebar-card">
+            <div class="sidebar-label">Model Aktif</div>
+            • Linear Regression<br>
+            • Random Forest (100 trees)
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 # ==============================================================================
-# HEADER TIPOGRAFIS UTAMA
+# HEADER BAR UTAMA
 # ==============================================================================
 st.markdown(
     f"""
-    <div class="page-header">
-        <div class="header-kicker">Pembelajaran Mesin · Analisis Regresi Pertanian</div>
-        <h1 class="header-title">Prediksi Produksi Padi di Pulau Sumatera</h1>
-        <p class="header-meta">
-            Pemodelan berbasis <strong>Luas Panen</strong>, <strong>Faktor Iklim</strong>, dan <strong>Produksi Historis</strong>
-            &nbsp;·&nbsp; {int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())}
-            &nbsp;·&nbsp; {df_clean['Provinsi'].nunique()} Provinsi
-            &nbsp;·&nbsp; R² Uji Terbaik: <strong>{fmt_dec(rf_test_row['R2'], 4)}</strong>
-        </p>
+    <div class="cc-header">
+        <div>
+            <h1 class="cc-title">Prediksi Produksi Padi Sumatera</h1>
+            <p class="cc-subtitle">Monitoring &amp; Pemodelan Produksi Berbasis Luas Panen, Iklim, dan Historis</p>
+        </div>
+        <div class="cc-pill">
+            {int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())} &nbsp;·&nbsp;
+            {df_clean['Provinsi'].nunique()} Provinsi &nbsp;·&nbsp;
+            R² Terbaik {fmt_dec(rf_test_row['R2'], 4)}
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -434,7 +495,7 @@ tab_beranda, tab_eda, tab_prep, tab_model, tab_pred, tab_kesimpulan = st.tabs(
 with tab_beranda:
     st.markdown(
         """
-        <div class="editorial-card tinted">
+        <div class="glass-card">
             <h4>Ringkasan Masalah &amp; Tujuan</h4>
             <p>
                 Perencanaan ketahanan pangan di Pulau Sumatera memerlukan estimasi produksi padi yang terukur.
@@ -455,7 +516,7 @@ with tab_beranda:
             <div class="kpi-card">
                 <div class="kpi-label">Jumlah Data</div>
                 <div class="kpi-value">{len(df_raw)} baris</div>
-                <div class="kpi-sub">{len(X)} baris siap model ({X.shape[1]} fitur)</div>
+                <div class="kpi-delta-cyan">{len(X)} baris siap model ({X.shape[1]} fitur)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -466,7 +527,7 @@ with tab_beranda:
             <div class="kpi-card">
                 <div class="kpi-label">Cakupan Wilayah</div>
                 <div class="kpi-value">{df_clean['Provinsi'].nunique()} Provinsi</div>
-                <div class="kpi-sub">Aceh hingga Lampung</div>
+                <div class="kpi-delta-cyan">Aceh hingga Lampung</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -477,7 +538,7 @@ with tab_beranda:
             <div class="kpi-card">
                 <div class="kpi-label">Rentang Pengamatan</div>
                 <div class="kpi-value">{int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())}</div>
-                <div class="kpi-sub">{df_clean['Tahun'].nunique()} tahun historis</div>
+                <div class="kpi-delta-cyan">{df_clean['Tahun'].nunique()} tahun historis</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -485,10 +546,10 @@ with tab_beranda:
     with k4:
         st.markdown(
             f"""
-            <div class="kpi-card highlight">
+            <div class="kpi-card emerald">
                 <div class="kpi-label">R² Uji Terbaik (RF)</div>
                 <div class="kpi-value">{fmt_dec(rf_test_row['R2'], 4)}</div>
-                <div class="kpi-sub">MAE {fmt_int(rf_test_row['MAE'])} ton · MAPE {fmt_dec(rf_test_row['MAPE (%)'], 2)}%</div>
+                <div class="kpi-delta-emerald">MAE {fmt_int(rf_test_row['MAE'])} ton · MAPE {fmt_dec(rf_test_row['MAPE (%)'], 2)}%</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -508,7 +569,7 @@ with tab_beranda:
 
     def sorot_rf(row):
         if row["Model"] == "Random Forest":
-            return ["background-color: #F0FDF4; font-weight: 600;"] * len(row)
+            return ["background-color: rgba(16, 185, 129, 0.16); color: #ECFDF5; font-weight: 600;"] * len(row)
         return [""] * len(row)
 
     st.dataframe(
@@ -605,7 +666,7 @@ with tab_eda:
                 marginal="box",
                 title=f"Distribusi {pilih_hist}",
                 labels={pilih_hist: f"{pilih_hist} ({satuan_map[pilih_hist]})", "count": "Frekuensi"},
-                color_discrete_sequence=["#1B4332"],
+                color_discrete_sequence=["#38BDF8"],
             )
             style_plotly(fig_hist, height=390)
             st.plotly_chart(fig_hist, width="stretch")
@@ -617,7 +678,7 @@ with tab_eda:
             fig_corr = px.imshow(
                 corr_mat,
                 text_auto=True,
-                color_continuous_scale="RdYlGn",
+                color_continuous_scale="Teal",
                 zmin=-1,
                 zmax=1,
                 title="Matriks Korelasi Variabel Numerik",
@@ -648,7 +709,7 @@ with tab_prep:
     with p1:
         st.markdown(
             """
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>1. Data Cleaning (Validasi Produktivitas)</h4>
                 <ul>
                     <li>Menghitung rasio <strong>Produktivitas</strong> = Produksi / Luas Panen.</li>
@@ -661,7 +722,7 @@ with tab_prep:
         )
         st.markdown(
             """
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>3. Seleksi Fitur &amp; Penghapusan Lag Kosong</h4>
                 <ul>
                     <li>Menghapus 8 baris tahun 1993 yang belum memiliki <strong>Produksi_Lag1</strong> sehingga tersisa <strong>216 baris</strong>.</li>
@@ -674,7 +735,7 @@ with tab_prep:
     with p2:
         st.markdown(
             """
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>2. Feature Engineering</h4>
                 <ul>
                     <li><strong>Tahun_Relatif</strong>: selisih tahun terhadap tahun awal (Tahun − 1993).</li>
@@ -688,7 +749,7 @@ with tab_prep:
         )
         st.markdown(
             """
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>4. Pembagian Data &amp; Standardisasi</h4>
                 <ul>
                     <li>Split 80:20 (<em>random_state=42</em>) menghasilkan <strong>172 data latih</strong> dan <strong>44 data uji</strong>.</li>
@@ -763,7 +824,7 @@ with tab_model:
 
     def sorot_terbaik_eval(row):
         if row["Model"] == "Random Forest" and row["Data"] == "Test":
-            return ["background-color: #F0FDF4; font-weight: 600;"] * len(row)
+            return ["background-color: rgba(16, 185, 129, 0.16); color: #ECFDF5; font-weight: 600;"] * len(row)
         return [""] * len(row)
 
     st.dataframe(eval_disp.style.apply(sorot_terbaik_eval, axis=1), width="stretch", hide_index=True)
@@ -805,7 +866,7 @@ with tab_model:
                     y=[0, max_val],
                     mode="lines",
                     name="Garis Ideal (y = x)",
-                    line=dict(color="#DC2626", dash="dash"),
+                    line=dict(color="#FB923C", dash="dash"),
                 )
             )
             style_plotly(fig_avp, height=380, legend_horizontal=True)
@@ -837,7 +898,7 @@ with tab_model:
                 labels={pred_col: "Produksi Prediksi (ton)", res_col: "Residual (Aktual − Prediksi, ton)"},
                 color_discrete_sequence=[warna],
             )
-            fig_res.add_hline(y=0, line_dash="dash", line_color="#DC2626")
+            fig_res.add_hline(y=0, line_dash="dash", line_color="#FB923C")
             style_plotly(fig_res, height=380)
             st.plotly_chart(fig_res, width="stretch")
 
@@ -906,15 +967,15 @@ with tab_model:
     with col_err2:
         st.markdown(
             f"""
-            <div class="kpi-card" style="margin-bottom: 0.75rem;">
+            <div class="kpi-card amber" style="margin-bottom: 0.75rem;">
                 <div class="kpi-label">Rata-rata |Galat| Tahun 2018</div>
-                <div class="kpi-value" style="color: #B91C1C;">{fmt_int(hasil_model['mean_err_2018'])} ton</div>
-                <div class="kpi-sub">3 sampel (Sumut, Sumbar, Sumsel)</div>
+                <div class="kpi-value" style="color: #FB923C;">{fmt_int(hasil_model['mean_err_2018'])} ton</div>
+                <div class="kpi-delta-amber">3 sampel (Sumut, Sumbar, Sumsel)</div>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card emerald">
                 <div class="kpi-label">Rata-rata |Galat| Tahun Lain</div>
                 <div class="kpi-value">{fmt_int(hasil_model['mean_err_other'])} ton</div>
-                <div class="kpi-sub">41 sampel uji lainnya</div>
+                <div class="kpi-delta-emerald">41 sampel uji lainnya</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -960,7 +1021,7 @@ with tab_model:
 
     def sorot_siap_rf(row):
         if row["Skenario"] == "Data siap (15 fitur)" and row["Model"] == "Random Forest":
-            return ["background-color: #F0FDF4; font-weight: 600;"] * len(row)
+            return ["background-color: rgba(16, 185, 129, 0.16); color: #ECFDF5; font-weight: 600;"] * len(row)
         return [""] * len(row)
 
     st.markdown("**Perbandingan dengan Baseline Proposal (4 Fitur)**")
@@ -1127,7 +1188,7 @@ with tab_pred:
             with r3:
                 st.markdown(
                     f"""
-                    <div class="pred-card">
+                    <div class="pred-card diff">
                         <div class="pred-model">Selisih Prediksi (|RF − LR|)</div>
                         <div class="pred-number">{fmt_int(selisih)}</div>
                         <div class="pred-unit">ton perbedaan antarmodel</div>
@@ -1149,7 +1210,7 @@ with tab_kesimpulan:
     with ck1:
         st.markdown(
             f"""
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>1. Korelasi terhadap Produksi</h4>
                 <p>
                     <strong>Luas Panen</strong> berkorelasi sangat kuat positif dengan produksi
@@ -1165,7 +1226,7 @@ with tab_kesimpulan:
     with ck2:
         st.markdown(
             f"""
-            <div class="editorial-card tinted">
+            <div class="glass-card accent-emerald">
                 <h4>2. Perbandingan Akurasi Model</h4>
                 <p>
                     <strong>Random Forest</strong> unggul tipis atas <strong>Linear Regression</strong> pada data uji:
@@ -1182,7 +1243,7 @@ with tab_kesimpulan:
     with ck3:
         st.markdown(
             f"""
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>3. Faktor Paling Dominan</h4>
                 <p>
                     Fitur <strong>Produksi_Lag1</strong> (produksi tahun sebelumnya) mendominasi keputusan model dengan
@@ -1201,7 +1262,7 @@ with tab_kesimpulan:
     with cl1:
         st.markdown(
             f"""
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>Keterbatasan Penelitian</h4>
                 <ul>
                     <li><strong>Data uji terbatas:</strong> hanya 44 baris (20% dari 216), sehingga 3 anomali tahun 2018 berdampak besar pada metrik uji.</li>
@@ -1216,7 +1277,7 @@ with tab_kesimpulan:
     with cl2:
         st.markdown(
             """
-            <div class="editorial-card">
+            <div class="glass-card">
                 <h4>Saran Pengembangan</h4>
                 <ul>
                     <li>Gunakan <strong>pembagian data berbasis waktu</strong> (<em>time-based split</em>) untuk evaluasi peramalan yang lebih realistis.</li>
