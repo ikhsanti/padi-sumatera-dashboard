@@ -5,7 +5,7 @@ Dashboard interaktif berbasis **Streamlit** untuk memprediksi produksi padi per 
 - **Mata Kuliah:** Pembelajaran Mesin
 - **Mahasiswa:** Ikhsan (3-TI-C)
 - **Model:** Multiple Linear Regression & Random Forest Regressor
-- **URL Aplikasi:** *(Belum dideploy — akan diisi setelah deploy ke Streamlit Community Cloud)*
+- **URL Aplikasi:** https://padi-sumatera-dashboard.streamlit.app
 
 ## Struktur Project
 
