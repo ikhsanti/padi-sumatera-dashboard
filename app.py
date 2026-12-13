@@ -20,11 +20,12 @@ from src.data_prep import (
 from src.models import train_and_evaluate
 
 st.set_page_config(
-    page_title="Prediksi Produksi Padi Sumatera | ML",
+    page_title="Prediksi Produksi Padi Sumatera",
     page_icon="🌾",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
 
 # ==============================================================================
 # HELPER FORMAT ANGKA INDONESIA & TEMA PLOTLY
@@ -40,7 +41,6 @@ def fmt_dec(nilai: float, desimal: int = 2) -> str:
     return teks.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-# Palet warna konsisten untuk 8 provinsi (urutan alfabetis)
 PROV_ORDER = [
     "Aceh",
     "Bengkulu",
@@ -52,33 +52,32 @@ PROV_ORDER = [
     "Sumatera Utara",
 ]
 PROV_COLORS = {
-    "Aceh": "#1B5E20",
-    "Bengkulu": "#558B2F",
-    "Jambi": "#F9A825",
-    "Lampung": "#EF6C00",
-    "Riau": "#00897B",
-    "Sumatera Barat": "#2E7D32",
-    "Sumatera Selatan": "#1565C0",
-    "Sumatera Utara": "#6D4C41",
+    "Aceh": "#1B4332",
+    "Bengkulu": "#40916C",
+    "Jambi": "#D97706",
+    "Lampung": "#B45309",
+    "Riau": "#0F766E",
+    "Sumatera Barat": "#2D6A4F",
+    "Sumatera Selatan": "#1D4ED8",
+    "Sumatera Utara": "#475569",
 }
 
-COLOR_LR = "#1565C0"
-COLOR_RF = "#1B5E20"
-COLOR_ACCENT = "#F9A825"
+COLOR_LR = "#1D4ED8"
+COLOR_RF = "#1B4332"
 
 
-def style_plotly(fig: go.Figure, height: int = 400, legend_horizontal: bool = False) -> go.Figure:
-    """Menerapkan tema Plotly yang bersih, konsisten, dan format angka Indonesia."""
+def style_plotly(fig: go.Figure, height: int = 390, legend_horizontal: bool = False) -> go.Figure:
+    """Menerapkan tema Plotly editorial yang bersih dengan format angka Indonesia."""
     layout_kwargs = dict(
         template="plotly_white",
         height=height,
-        font=dict(family="Inter, sans-serif", size=12, color="#263238"),
-        title_font=dict(size=15, color="#1B5E20"),
+        font=dict(family="Plus Jakarta Sans, Inter, sans-serif", size=12, color="#374151"),
+        title_font=dict(size=14, color="#111827"),
         separators=",.",
         paper_bgcolor="#FFFFFF",
         plot_bgcolor="#FFFFFF",
-        margin=dict(l=45, r=25, t=55, b=45),
-        hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, font_family="Inter, sans-serif"),
+        margin=dict(l=48, r=24, t=52, b=44),
+        hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#E5E7EB", font_size=12),
     )
     if legend_horizontal:
         layout_kwargs["legend"] = dict(
@@ -90,219 +89,241 @@ def style_plotly(fig: go.Figure, height: int = 400, legend_horizontal: bool = Fa
             title_text="",
         )
     fig.update_layout(**layout_kwargs)
-    fig.update_xaxes(showgrid=True, gridcolor="#ECEFF1", zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor="#ECEFF1", zeroline=False)
+    fig.update_xaxes(showgrid=True, gridcolor="#F3F4F6", zeroline=False, linecolor="#E5E7EB")
+    fig.update_yaxes(showgrid=True, gridcolor="#F3F4F6", zeroline=False, linecolor="#E5E7EB")
     return fig
 
 
 # ==============================================================================
-# CSS KUSTOM (FONT INTER, HERO BANNER, KARTU KPI, RESPONSIF)
+# CSS KUSTOM — GAYA EDITORIAL & MINIMALIS
 # ==============================================================================
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
     html, body, [class*="css"] {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        color: #263238;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: #111827;
     }
 
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+
     .block-container {
-        max-width: 1280px;
-        padding-top: 1.4rem;
+        max-width: 1220px;
+        padding-top: 1.6rem;
         padding-bottom: 2.5rem;
     }
 
-    /* Hero Banner */
-    .hero-banner {
-        background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 70%, #33691E 100%);
-        border-radius: 14px;
-        padding: 1.4rem 1.75rem;
-        color: #FFFFFF;
+    /* Header Tipografis */
+    .page-header {
+        padding-bottom: 1.15rem;
         margin-bottom: 1.25rem;
-        border-left: 6px solid #F9A825;
-        box-shadow: 0 4px 14px rgba(27, 94, 32, 0.14);
+        border-bottom: 1px solid #E5E7EB;
     }
-    .hero-title {
-        font-size: 1.55rem;
-        font-weight: 700;
-        margin: 0 0 0.3rem 0;
-        line-height: 1.25;
-        color: #FFFFFF;
-    }
-    .hero-subtitle {
-        font-size: 0.95rem;
-        color: #E8F5E9;
-        margin: 0 0 0.85rem 0;
-        font-weight: 400;
-    }
-    .badge-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-    .hero-badge {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.16);
-        border: 1px solid rgba(249, 168, 37, 0.65);
-        color: #FFFDE7;
-        font-size: 0.78rem;
+    .header-kicker {
+        font-size: 0.75rem;
         font-weight: 600;
-        padding: 0.25rem 0.7rem;
-        border-radius: 999px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #1B4332;
+        margin-bottom: 0.35rem;
+    }
+    .header-title {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: #111827;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin: 0 0 0.4rem 0;
+    }
+    .header-meta {
+        font-size: 0.9rem;
+        color: #6B7280;
+        margin: 0;
+    }
+    .header-meta strong {
+        color: #374151;
+        font-weight: 600;
     }
 
-    /* Kartu KPI */
+    /* Kartu KPI Minimalis */
     .kpi-card {
         background: #FFFFFF;
-        border: 1px solid #DCE7DC;
-        border-top: 4px solid #1B5E20;
-        border-radius: 12px;
-        padding: 1rem 1.1rem;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 1.05rem 1.15rem;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
         height: 100%;
     }
-    .kpi-card.accent {
-        border-top-color: #F9A825;
-        background: #FAFDFA;
+    .kpi-card.highlight {
+        border-color: #BBF7D0;
+        background: #F7FBF8;
     }
     .kpi-label {
-        font-size: 0.82rem;
+        font-size: 0.76rem;
         font-weight: 600;
-        color: #546E7A;
-        margin-bottom: 0.35rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6B7280;
+        margin-bottom: 0.45rem;
     }
     .kpi-value {
         font-size: 1.55rem;
         font-weight: 700;
-        color: #1B5E20;
+        color: #111827;
+        font-variant-numeric: tabular-nums;
         line-height: 1.2;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.3rem;
+    }
+    .kpi-card.highlight .kpi-value {
+        color: #1B4332;
     }
     .kpi-sub {
-        font-size: 0.78rem;
-        color: #607D8B;
+        font-size: 0.8rem;
+        color: #6B7280;
     }
 
-    /* Kartu Konten & Kesimpulan */
-    .section-card {
+    /* Kartu Konten */
+    .editorial-card {
         background: #FFFFFF;
-        border: 1px solid #E0E7E0;
-        border-radius: 12px;
-        padding: 1.1rem 1.25rem;
-        margin-bottom: 0.85rem;
-        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 1.15rem 1.3rem;
+        margin-bottom: 0.9rem;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
     }
-    .section-card.green-soft {
-        background: #E8F5E9;
-        border-color: #C8E6C9;
+    .editorial-card.tinted {
+        background: #F6F8F6;
+        border-color: #E2E8E2;
     }
-    .section-card h4 {
-        margin: 0 0 0.45rem 0;
-        color: #1B5E20;
-        font-size: 1rem;
-        font-weight: 700;
+    .editorial-card h4 {
+        margin: 0 0 0.5rem 0;
+        color: #111827;
+        font-size: 0.98rem;
+        font-weight: 600;
     }
-    .section-card p, .section-card li {
-        font-size: 0.92rem;
-        line-height: 1.55;
-        color: #263238;
+    .editorial-card p, .editorial-card li {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: #374151;
         margin-bottom: 0.35rem;
     }
 
     /* Kartu Hasil Prediksi */
     .pred-card {
         background: #FFFFFF;
-        border: 1px solid #DCE7DC;
-        border-radius: 12px;
-        padding: 1.2rem 1.25rem;
-        text-align: left;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 1.2rem 1.3rem;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
     }
-    .pred-card.rf {
-        border-left: 5px solid #1B5E20;
-        background: #F4FAF4;
-    }
-    .pred-card.lr {
-        border-left: 5px solid #1565C0;
-        background: #F5F9FF;
-    }
-    .pred-card.diff {
-        border-left: 5px solid #F9A825;
-        background: #FFFDF5;
+    .pred-card.best {
+        border-color: #A7F3D0;
+        background: #F7FBF8;
     }
     .pred-model {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        color: #546E7A;
-        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6B7280;
+        margin-bottom: 0.4rem;
+    }
+    .pred-card.best .pred-model {
+        color: #1B4332;
     }
     .pred-number {
-        font-size: 1.7rem;
+        font-size: 1.75rem;
         font-weight: 700;
-        color: #263238;
+        color: #111827;
+        font-variant-numeric: tabular-nums;
         line-height: 1.2;
     }
     .pred-unit {
         font-size: 0.82rem;
-        color: #607D8B;
+        color: #6B7280;
         margin-top: 0.25rem;
     }
 
-    /* Penjelasan singkat di bawah grafik */
+    /* Catatan di bawah grafik/tabel */
     .chart-note {
-        background: #F4F7F4;
-        border-left: 3px solid #1B5E20;
-        padding: 0.55rem 0.85rem;
-        border-radius: 0 8px 8px 0;
+        background: #F9FAFB;
+        border-left: 2px solid #9CA3AF;
+        padding: 0.6rem 0.9rem;
+        border-radius: 0 6px 6px 0;
+        font-size: 0.85rem;
+        color: #4B5563;
+        line-height: 1.55;
+        margin-top: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    /* Sub-judul seksi */
+    .section-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 1.25rem 0 0.65rem 0;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid #F3F4F6;
+    }
+
+    /* Sidebar Minimalis */
+    .sidebar-section {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #E5E7EB;
         font-size: 0.86rem;
-        color: #37474F;
-        margin-top: 0.55rem;
+        line-height: 1.65;
+        color: #374151;
+    }
+    .sidebar-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6B7280;
+        margin-bottom: 0.35rem;
+    }
+
+    /* Navigasi Tab bersih dengan garis bawah */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 1.25rem;
+        border-bottom: 1px solid #E5E7EB;
         margin-bottom: 1rem;
     }
-
-    /* Sidebar ringkas */
-    .sidebar-box {
-        background: #FFFFFF;
-        border: 1px solid #C8E6C9;
-        border-radius: 10px;
-        padding: 0.85rem 1rem;
-        margin-bottom: 0.8rem;
-        font-size: 0.86rem;
-    }
-
-    /* Tab styling */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 0.4rem;
-        border-bottom: 2px solid #E0E7E0;
-    }
     .stTabs [data-baseweb="tab"] {
-        padding: 0.55rem 1rem;
-        font-weight: 600;
+        padding: 0.6rem 0.15rem;
+        font-weight: 500;
         font-size: 0.9rem;
-        border-radius: 8px 8px 0 0;
+        color: #6B7280;
+        background: transparent !important;
+        border-bottom: 2px solid transparent;
     }
     .stTabs [aria-selected="true"] {
-        background-color: #E8F5E9 !important;
-        color: #1B5E20 !important;
+        color: #1B4332 !important;
+        font-weight: 600 !important;
+        border-bottom: 2px solid #1B4332 !important;
     }
 
     /* Footer */
     .app-footer {
-        margin-top: 2.5rem;
+        margin-top: 2.75rem;
         padding-top: 1rem;
-        border-top: 1px solid #DCE7DC;
-        text-align: center;
-        font-size: 0.82rem;
-        color: #607D8B;
+        border-top: 1px solid #E5E7EB;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: #6B7280;
     }
 
-    /* Responsif mobile */
     @media (max-width: 768px) {
-        .hero-title { font-size: 1.25rem; }
+        .header-title { font-size: 1.35rem; }
         .kpi-value { font-size: 1.3rem; }
-        .pred-number { font-size: 1.35rem; }
+        .pred-number { font-size: 1.4rem; }
     }
     </style>
     """,
@@ -339,51 +360,58 @@ rf_test_row = eval_df[(eval_df["Model"] == "Random Forest") & (eval_df["Data"] =
 lr_test_row = eval_df[(eval_df["Model"] == "Linear Regression") & (eval_df["Data"] == "Test")].iloc[0]
 
 # ==============================================================================
-# SIDEBAR RINGKAS (IDENTITAS PROJECT & PANDUAN TAB)
+# SIDEBAR MINIMALIS
 # ==============================================================================
 with st.sidebar:
-    st.markdown("### 🌾 Padi Sumatera ML")
+    st.markdown("#### Padi Sumatera ML")
     st.markdown(
         """
-        <div class="sidebar-box">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Identitas Project</div>
             <strong>Mata Kuliah:</strong> Pembelajaran Mesin<br>
             <strong>Mahasiswa:</strong> Ikhsan (3-TI-C)<br>
-            <strong>Target:</strong> Produksi Padi (ton)<br>
-            <strong>Metode:</strong> Linear Regression &amp; Random Forest
+            <strong>Target:</strong> Produksi Padi (ton)
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.markdown("**Ringkasan Dataset**")
     st.markdown(
         f"""
-        <div class="sidebar-box">
-            • <strong>Data Asli:</strong> {len(df_raw)} baris<br>
-            • <strong>Siap Model:</strong> {len(X)} baris ({X.shape[1]} fitur)<br>
-            • <strong>Latih / Uji:</strong> {len(split_data['X_train'])} / {len(split_data['X_test'])} baris<br>
-            • <strong>Cakupan:</strong> {df_clean['Provinsi'].nunique()} provinsi ({int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())})
+        <div class="sidebar-section">
+            <div class="sidebar-label">Ringkasan Data</div>
+            <strong>Data Asli:</strong> {len(df_raw)} baris<br>
+            <strong>Siap Model:</strong> {len(X)} baris ({X.shape[1]} fitur)<br>
+            <strong>Latih / Uji:</strong> {len(split_data['X_train'])} / {len(split_data['X_test'])} baris<br>
+            <strong>Wilayah:</strong> {df_clean['Provinsi'].nunique()} provinsi ({int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())})
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.caption("Gunakan tab di bagian atas halaman untuk berpindah antarbagian analisis dan simulasi prediksi.")
+    st.markdown(
+        """
+        <div class="sidebar-section" style="border-bottom: none;">
+            <div class="sidebar-label">Algoritma</div>
+            Multiple Linear Regression<br>
+            Random Forest Regressor
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ==============================================================================
-# HEADER BANNER UTAMA
+# HEADER TIPOGRAFIS UTAMA
 # ==============================================================================
 st.markdown(
     f"""
-    <div class="hero-banner">
-        <div class="hero-title">🌾 Prediksi Produksi Padi di Pulau Sumatera</div>
-        <div class="hero-subtitle">
-            Pemodelan Machine Learning Berdasarkan Luas Panen, Faktor Iklim, dan Produksi Historis
-        </div>
-        <div class="badge-row">
-            <span class="hero-badge">Linear Regression vs Random Forest</span>
-            <span class="hero-badge">{int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())}</span>
-            <span class="hero-badge">{df_clean['Provinsi'].nunique()} Provinsi</span>
-            <span class="hero-badge">R² Uji Terbaik: {fmt_dec(rf_test_row['R2'], 4)}</span>
-        </div>
+    <div class="page-header">
+        <div class="header-kicker">Pembelajaran Mesin · Analisis Regresi Pertanian</div>
+        <h1 class="header-title">Prediksi Produksi Padi di Pulau Sumatera</h1>
+        <p class="header-meta">
+            Pemodelan berbasis <strong>Luas Panen</strong>, <strong>Faktor Iklim</strong>, dan <strong>Produksi Historis</strong>
+            &nbsp;·&nbsp; {int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())}
+            &nbsp;·&nbsp; {df_clean['Provinsi'].nunique()} Provinsi
+            &nbsp;·&nbsp; R² Uji Terbaik: <strong>{fmt_dec(rf_test_row['R2'], 4)}</strong>
+        </p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -391,12 +419,12 @@ st.markdown(
 
 tab_beranda, tab_eda, tab_prep, tab_model, tab_pred, tab_kesimpulan = st.tabs(
     [
-        "🏠 Beranda",
-        "📊 Eksplorasi Data",
-        "🧹 Persiapan Data",
-        "📈 Hasil Model",
-        "🎯 Prediksi Interaktif",
-        "📝 Kesimpulan & Keterbatasan",
+        "Beranda",
+        "Eksplorasi Data",
+        "Persiapan Data",
+        "Hasil Model",
+        "Prediksi Interaktif",
+        "Kesimpulan & Keterbatasan",
     ]
 )
 
@@ -406,14 +434,14 @@ tab_beranda, tab_eda, tab_prep, tab_model, tab_pred, tab_kesimpulan = st.tabs(
 with tab_beranda:
     st.markdown(
         """
-        <div class="section-card green-soft">
+        <div class="editorial-card tinted">
             <h4>Ringkasan Masalah &amp; Tujuan</h4>
             <p>
-                Ketahanan pangan di Pulau Sumatera bergantung pada kemampuan memprediksi produksi padi secara akurat.
-                Dashboard ini menyajikan hasil pemodelan <strong>Produksi padi (ton)</strong> di 8 provinsi Sumatera
-                menggunakan data <strong>Luas Panen</strong>, unsur iklim tahunan (<strong>Curah hujan</strong>,
+                Perencanaan ketahanan pangan di Pulau Sumatera memerlukan estimasi produksi padi yang terukur.
+                Dashboard ini memodelkan <strong>Produksi padi (ton)</strong> di 8 provinsi Sumatera berdasarkan
+                <strong>Luas Panen</strong>, unsur iklim tahunan (<strong>Curah hujan</strong>,
                 <strong>Kelembapan</strong>, <strong>Suhu rata-rata</strong>), serta produksi tahun sebelumnya
-                (<strong>Produksi_Lag1</strong>). Seluruh proses mengikuti alur notebook tanpa perubahan metode.
+                (<strong>Produksi_Lag1</strong>) menggunakan <strong>Linear Regression</strong> dan <strong>Random Forest</strong>.
             </p>
         </div>
         """,
@@ -425,7 +453,7 @@ with tab_beranda:
         st.markdown(
             f"""
             <div class="kpi-card">
-                <div class="kpi-label">📦 Jumlah Data</div>
+                <div class="kpi-label">Jumlah Data</div>
                 <div class="kpi-value">{len(df_raw)} baris</div>
                 <div class="kpi-sub">{len(X)} baris siap model ({X.shape[1]} fitur)</div>
             </div>
@@ -436,7 +464,7 @@ with tab_beranda:
         st.markdown(
             f"""
             <div class="kpi-card">
-                <div class="kpi-label">🗺️ Cakupan Wilayah</div>
+                <div class="kpi-label">Cakupan Wilayah</div>
                 <div class="kpi-value">{df_clean['Provinsi'].nunique()} Provinsi</div>
                 <div class="kpi-sub">Aceh hingga Lampung</div>
             </div>
@@ -447,9 +475,9 @@ with tab_beranda:
         st.markdown(
             f"""
             <div class="kpi-card">
-                <div class="kpi-label">📅 Rentang Tahun</div>
+                <div class="kpi-label">Rentang Pengamatan</div>
                 <div class="kpi-value">{int(df_clean['Tahun'].min())}–{int(df_clean['Tahun'].max())}</div>
-                <div class="kpi-sub">{df_clean['Tahun'].nunique()} tahun pengamatan</div>
+                <div class="kpi-sub">{df_clean['Tahun'].nunique()} tahun historis</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -457,8 +485,8 @@ with tab_beranda:
     with k4:
         st.markdown(
             f"""
-            <div class="kpi-card accent">
-                <div class="kpi-label">🏆 R² Uji Terbaik (RF)</div>
+            <div class="kpi-card highlight">
+                <div class="kpi-label">R² Uji Terbaik (RF)</div>
                 <div class="kpi-value">{fmt_dec(rf_test_row['R2'], 4)}</div>
                 <div class="kpi-sub">MAE {fmt_int(rf_test_row['MAE'])} ton · MAPE {fmt_dec(rf_test_row['MAPE (%)'], 2)}%</div>
             </div>
@@ -466,8 +494,7 @@ with tab_beranda:
             unsafe_allow_html=True,
         )
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.subheader("Perbandingan Singkat Performa Model (Data Uji: 44 Baris)")
+    st.markdown('<div class="section-title">Perbandingan Performa Model pada Data Uji (44 Baris)</div>', unsafe_allow_html=True)
     ringkas_uji = eval_df[eval_df["Data"] == "Test"][["Model", "MAE", "RMSE", "R2", "MAPE (%)"]].copy()
     ringkas_display = pd.DataFrame(
         {
@@ -481,7 +508,7 @@ with tab_beranda:
 
     def sorot_rf(row):
         if row["Model"] == "Random Forest":
-            return ["background-color: #E8F5E9; font-weight: 600;"] * len(row)
+            return ["background-color: #F0FDF4; font-weight: 600;"] * len(row)
         return [""] * len(row)
 
     st.dataframe(
@@ -494,7 +521,7 @@ with tab_beranda:
 # 2. EKSPLORASI DATA
 # ==============================================================================
 with tab_eda:
-    st.subheader("Filter & Tabel Data Hasil Cleaning")
+    st.markdown('<div class="section-title">Filter &amp; Data Hasil Cleaning</div>', unsafe_allow_html=True)
 
     f_col1, f_col2 = st.columns([2, 1])
     semua_prov = sorted(df_clean["Provinsi"].unique())
@@ -510,7 +537,7 @@ with tab_eda:
         & (df_clean["Tahun"] <= pilih_tahun[1])
     ].copy()
 
-    st.caption(f"Menampilkan **{len(df_filt)}** baris data hasil cleaning.")
+    st.caption(f"Menampilkan {len(df_filt)} baris data hasil cleaning.")
     with st.expander("Lihat Tabel Data Terfilter", expanded=False):
         df_filt_disp = df_filt.copy()
         df_filt_disp["Produksi"] = df_filt_disp["Produksi"].map(fmt_int)
@@ -537,7 +564,7 @@ with tab_eda:
                 title="Tren Produksi Padi per Provinsi",
                 labels={"Produksi": "Produksi (ton)", "Tahun": "Tahun"},
             )
-            style_plotly(fig_tren, height=410)
+            style_plotly(fig_tren, height=400)
             fig_tren.update_layout(legend=dict(font=dict(size=10)))
             st.plotly_chart(fig_tren, width="stretch")
 
@@ -557,13 +584,13 @@ with tab_eda:
                 title="Rata-rata Produksi Padi Antarprovinsi",
                 labels={"Produksi": "Rata-rata Produksi (ton)", "Provinsi": ""},
             )
-            style_plotly(fig_avg, height=410)
+            style_plotly(fig_avg, height=400)
             fig_avg.update_layout(showlegend=False)
             st.plotly_chart(fig_avg, width="stretch")
 
         c3, c4 = st.columns(2)
         with c3:
-            pilih_hist = st.selectbox("Pilih Variabel Numerik untuk Histogram", options=NUM_COLS, index=0)
+            pilih_hist = st.selectbox("Variabel Numerik (Histogram)", options=NUM_COLS, index=0)
             satuan_map = {
                 "Produksi": "ton",
                 "Luas Panen": "ha",
@@ -578,9 +605,9 @@ with tab_eda:
                 marginal="box",
                 title=f"Distribusi {pilih_hist}",
                 labels={pilih_hist: f"{pilih_hist} ({satuan_map[pilih_hist]})", "count": "Frekuensi"},
-                color_discrete_sequence=["#1B5E20"],
+                color_discrete_sequence=["#1B4332"],
             )
-            style_plotly(fig_hist, height=400)
+            style_plotly(fig_hist, height=390)
             st.plotly_chart(fig_hist, width="stretch")
 
         with c4:
@@ -593,9 +620,9 @@ with tab_eda:
                 color_continuous_scale="RdYlGn",
                 zmin=-1,
                 zmax=1,
-                title="Heatmap Korelasi Variabel Numerik",
+                title="Matriks Korelasi Variabel Numerik",
             )
-            style_plotly(fig_corr, height=400)
+            style_plotly(fig_corr, height=390)
             st.plotly_chart(fig_corr, width="stretch")
 
         fig_scatter = px.scatter(
@@ -606,27 +633,27 @@ with tab_eda:
             category_orders={"Provinsi": PROV_ORDER},
             color_discrete_map=PROV_COLORS,
             hover_data=["Tahun", "Produktivitas"],
-            title="Hubungan Luas Panen vs Produksi per Provinsi",
+            title="Hubungan Luas Panen dan Produksi per Provinsi",
             labels={"Luas Panen": "Luas Panen (ha)", "Produksi": "Produksi (ton)"},
         )
-        style_plotly(fig_scatter, height=420)
+        style_plotly(fig_scatter, height=410)
         st.plotly_chart(fig_scatter, width="stretch")
 
 # ==============================================================================
 # 3. PERSIAPAN DATA
 # ==============================================================================
 with tab_prep:
-    st.subheader("Ringkasan Langkah Cleaning & Feature Engineering")
+    st.markdown('<div class="section-title">Ringkasan Langkah Cleaning &amp; Feature Engineering</div>', unsafe_allow_html=True)
     p1, p2 = st.columns(2)
     with p1:
         st.markdown(
             """
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>1. Data Cleaning (Validasi Produktivitas)</h4>
                 <ul>
                     <li>Menghitung rasio <strong>Produktivitas</strong> = Produksi / Luas Panen.</li>
                     <li>Ditemukan 2 baris bernilai tidak valid (&lt; 1 ton/ha): <strong>Riau 2006</strong> dan <strong>Jambi 2007</strong>.</li>
-                    <li>Nilai produksi kedua baris diubah menjadi kosong lalu diimputasi dengan <strong>interpolasi linear per provinsi</strong>.</li>
+                    <li>Nilai produksi kedua baris diganti kosong lalu diimputasi dengan <strong>interpolasi linear per provinsi</strong>.</li>
                 </ul>
             </div>
             """,
@@ -634,11 +661,11 @@ with tab_prep:
         )
         st.markdown(
             """
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>3. Seleksi Fitur &amp; Penghapusan Lag Kosong</h4>
                 <ul>
-                    <li>Menghapus 8 baris tahun 1993 yang tidak memiliki <strong>Produksi_Lag1</strong> sehingga tersisa <strong>216 baris</strong>.</li>
-                    <li>Membuang <strong>Produktivitas</strong> (mencegah <em>data leakage</em>) dan <strong>Tahun</strong> (diwakili <strong>Tahun_Relatif</strong>) → total <strong>15 fitur</strong>.</li>
+                    <li>Menghapus 8 baris tahun 1993 yang belum memiliki <strong>Produksi_Lag1</strong> sehingga tersisa <strong>216 baris</strong>.</li>
+                    <li>Membuang <strong>Produktivitas</strong> (mencegah kebocoran data) dan <strong>Tahun</strong> (diwakili <strong>Tahun_Relatif</strong>) menjadi total <strong>15 fitur</strong>.</li>
                 </ul>
             </div>
             """,
@@ -647,7 +674,7 @@ with tab_prep:
     with p2:
         st.markdown(
             """
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>2. Feature Engineering</h4>
                 <ul>
                     <li><strong>Tahun_Relatif</strong>: selisih tahun terhadap tahun awal (Tahun − 1993).</li>
@@ -661,18 +688,18 @@ with tab_prep:
         )
         st.markdown(
             """
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>4. Pembagian Data &amp; Standardisasi</h4>
                 <ul>
                     <li>Split 80:20 (<em>random_state=42</em>) menghasilkan <strong>172 data latih</strong> dan <strong>44 data uji</strong>.</li>
-                    <li><strong>StandardScaler</strong> di-<em>fit</em> hanya pada data latih untuk 6 fitur numerik kontinu agar bebas kebocoran data.</li>
+                    <li><strong>StandardScaler</strong> di-<em>fit</em> hanya pada data latih untuk 6 fitur numerik kontinu.</li>
                 </ul>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    st.subheader("Tabel Perbandingan Sebelum & Sesudah Cleaning")
+    st.markdown('<div class="section-title">Perbandingan Sebelum &amp; Sesudah Cleaning</div>', unsafe_allow_html=True)
     anom_disp = pd.DataFrame(
         {
             "Provinsi": perbandingan_anomali["Provinsi"],
@@ -686,7 +713,7 @@ with tab_prep:
     )
     st.dataframe(anom_disp, width="stretch", hide_index=True)
 
-    st.subheader("Catatan Data Tahun 2016–2017")
+    st.markdown('<div class="section-title">Catatan Data Tahun 2016–2017</div>', unsafe_allow_html=True)
     st.info(
         "Pada tahun 2016–2017 terjadi lonjakan produktivitas di seluruh provinsi Sumatera. "
         "Data tetap dipertahankan sesuai catatan historis dan didokumentasikan sebagai keterbatasan dataset."
@@ -722,7 +749,7 @@ with tab_prep:
 # 4. HASIL MODEL
 # ==============================================================================
 with tab_model:
-    st.subheader("1. Perbandingan Metrik Evaluasi (Train & Test)")
+    st.markdown('<div class="section-title">1. Perbandingan Metrik Evaluasi (Train &amp; Test)</div>', unsafe_allow_html=True)
     eval_disp = pd.DataFrame(
         {
             "Model": eval_df["Model"],
@@ -736,7 +763,7 @@ with tab_model:
 
     def sorot_terbaik_eval(row):
         if row["Model"] == "Random Forest" and row["Data"] == "Test":
-            return ["background-color: #E8F5E9; font-weight: 600;"] * len(row)
+            return ["background-color: #F0FDF4; font-weight: 600;"] * len(row)
         return [""] * len(row)
 
     st.dataframe(eval_disp.style.apply(sorot_terbaik_eval, axis=1), width="stretch", hide_index=True)
@@ -754,7 +781,7 @@ with tab_model:
 
     hasil_test = hasil_model["hasil_test"]
 
-    st.subheader("2. Aktual vs Prediksi (Data Uji)")
+    st.markdown('<div class="section-title">2. Aktual vs Prediksi (Data Uji)</div>', unsafe_allow_html=True)
     col_avp1, col_avp2 = st.columns(2)
     max_val = float(max(hasil_test["Aktual"].max(), hasil_test["Pred_LR"].max(), hasil_test["Pred_RF"].max())) * 1.05
 
@@ -778,23 +805,23 @@ with tab_model:
                     y=[0, max_val],
                     mode="lines",
                     name="Garis Ideal (y = x)",
-                    line=dict(color="#D32F2F", dash="dash"),
+                    line=dict(color="#DC2626", dash="dash"),
                 )
             )
-            style_plotly(fig_avp, height=390, legend_horizontal=True)
+            style_plotly(fig_avp, height=380, legend_horizontal=True)
             st.plotly_chart(fig_avp, width="stretch")
 
     st.markdown(
         """
         <div class="chart-note">
-            <strong>Interpretasi:</strong> Sebagian besar titik menempel di sekitar garis ideal (y = x), menandakan prediksi konsisten.
-            Penyimpangan besar terlihat pada titik di atas garis (prediksi terlalu tinggi) yang berasal dari data tahun 2018.
+            <strong>Interpretasi:</strong> Sebagian besar titik berada di sekitar garis ideal (y = x).
+            Penyimpangan terbesar terlihat pada beberapa titik di atas garis (prediksi terlalu tinggi) yang berasal dari data tahun 2018.
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.subheader("3. Plot Residual (Data Uji)")
+    st.markdown('<div class="section-title">3. Plot Residual (Data Uji)</div>', unsafe_allow_html=True)
     col_res1, col_res2 = st.columns(2)
     for col_ui, pred_col, res_col, judul, warna in [
         (col_res1, "Pred_LR", "Residual_LR", "Residual Linear Regression", COLOR_LR),
@@ -810,8 +837,8 @@ with tab_model:
                 labels={pred_col: "Produksi Prediksi (ton)", res_col: "Residual (Aktual − Prediksi, ton)"},
                 color_discrete_sequence=[warna],
             )
-            fig_res.add_hline(y=0, line_dash="dash", line_color="#D32F2F")
-            style_plotly(fig_res, height=390)
+            fig_res.add_hline(y=0, line_dash="dash", line_color="#DC2626")
+            style_plotly(fig_res, height=380)
             st.plotly_chart(fig_res, width="stretch")
 
     st.markdown(
@@ -824,7 +851,7 @@ with tab_model:
         unsafe_allow_html=True,
     )
 
-    st.subheader("4. Feature Importance (RF) & Koefisien (LR)")
+    st.markdown('<div class="section-title">4. Feature Importance (RF) &amp; Koefisien (LR)</div>', unsafe_allow_html=True)
     col_imp1, col_imp2 = st.columns(2)
     with col_imp1:
         imp_top8 = (hasil_model["rf_importance"].head(8) * 100).iloc[::-1]
@@ -836,7 +863,7 @@ with tab_model:
             labels={"x": "Kontribusi Importance (%)", "y": ""},
             color_discrete_sequence=[COLOR_RF],
         )
-        style_plotly(fig_imp, height=390)
+        style_plotly(fig_imp, height=380)
         st.plotly_chart(fig_imp, width="stretch")
     with col_imp2:
         koef_top8 = hasil_model["lr_coef"].head(8).iloc[::-1]
@@ -848,7 +875,7 @@ with tab_model:
             labels={"x": "Nilai Koefisien (Skala Standar)", "y": ""},
             color_discrete_sequence=[COLOR_LR],
         )
-        style_plotly(fig_koef, height=390)
+        style_plotly(fig_koef, height=380)
         st.plotly_chart(fig_koef, width="stretch")
 
     st.markdown(
@@ -863,7 +890,7 @@ with tab_model:
         unsafe_allow_html=True,
     )
 
-    st.subheader("5. Lima Galat Terbesar (RF) & Perbandingan Tahun 2018")
+    st.markdown('<div class="section-title">5. Lima Galat Terbesar (RF) &amp; Perbandingan Tahun 2018</div>', unsafe_allow_html=True)
     col_err1, col_err2 = st.columns([2, 1])
     with col_err1:
         top5_disp = pd.DataFrame(
@@ -879,13 +906,13 @@ with tab_model:
     with col_err2:
         st.markdown(
             f"""
-            <div class="kpi-card accent" style="margin-bottom: 0.75rem;">
-                <div class="kpi-label">⚠️ Rata-rata |Galat| Tahun 2018</div>
-                <div class="kpi-value" style="color: #C62828;">{fmt_int(hasil_model['mean_err_2018'])} ton</div>
+            <div class="kpi-card" style="margin-bottom: 0.75rem;">
+                <div class="kpi-label">Rata-rata |Galat| Tahun 2018</div>
+                <div class="kpi-value" style="color: #B91C1C;">{fmt_int(hasil_model['mean_err_2018'])} ton</div>
                 <div class="kpi-sub">3 sampel (Sumut, Sumbar, Sumsel)</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">✅ Rata-rata |Galat| Tahun Lain</div>
+                <div class="kpi-label">Rata-rata |Galat| Tahun Lain</div>
                 <div class="kpi-value">{fmt_int(hasil_model['mean_err_other'])} ton</div>
                 <div class="kpi-sub">41 sampel uji lainnya</div>
             </div>
@@ -902,7 +929,7 @@ with tab_model:
         unsafe_allow_html=True,
     )
 
-    st.subheader("6. Validasi Silang 5-Fold & Perbandingan Baseline Proposal")
+    st.markdown('<div class="section-title">6. Validasi Silang 5-Fold &amp; Perbandingan Baseline Proposal</div>', unsafe_allow_html=True)
     cv_raw = hasil_model["cv_df"]
     cv_disp = pd.DataFrame(
         {
@@ -933,7 +960,7 @@ with tab_model:
 
     def sorot_siap_rf(row):
         if row["Skenario"] == "Data siap (15 fitur)" and row["Model"] == "Random Forest":
-            return ["background-color: #E8F5E9; font-weight: 600;"] * len(row)
+            return ["background-color: #F0FDF4; font-weight: 600;"] * len(row)
         return [""] * len(row)
 
     st.markdown("**Perbandingan dengan Baseline Proposal (4 Fitur)**")
@@ -942,8 +969,8 @@ with tab_model:
     st.markdown(
         """
         <div class="chart-note">
-            <strong>Interpretasi:</strong> Rata-rata R² 5-fold CV (RF 0,9446 vs LR 0,9362) membuktikan model stabil di sebagian besar data.
-            Dibandingkan baseline proposal (4 fitur), pipeline 15 fitur menurunkan MAPE secara drastis dari 37–46% menjadi 11–12%.
+            <strong>Interpretasi:</strong> Rata-rata R² 5-fold CV (RF 0,9446 vs LR 0,9362) menunjukkan kestabilan model di sebagian besar pembagian data.
+            Dibandingkan baseline proposal (4 fitur), pipeline 15 fitur menurunkan MAPE dari 37–46% menjadi 11–12%.
         </div>
         """,
         unsafe_allow_html=True,
@@ -953,9 +980,9 @@ with tab_model:
 # 5. PREDIKSI INTERAKTIF
 # ==============================================================================
 with tab_pred:
-    st.subheader("Simulasi Prediksi Produksi Padi")
+    st.markdown('<div class="section-title">Simulasi Prediksi Produksi Padi</div>', unsafe_allow_html=True)
     st.warning(
-        "Catatan Penting: Model sangat bergantung pada **Produksi Tahun Sebelumnya (Produksi_Lag1)** "
+        "Catatan: Model sangat bergantung pada **Produksi Tahun Sebelumnya (Produksi_Lag1)** "
         "dan kurang akurat apabila terjadi perubahan mendadak atau perubahan metode pencatatan seperti pada tahun 2018."
     )
 
@@ -1035,7 +1062,7 @@ with tab_pred:
             format="%.2f",
             help="Suhu udara rata-rata tahunan dalam derajat Celcius (°C).",
         )
-        st.caption(f"ℹ️ {lag_info}")
+        st.caption(lag_info)
 
     if st.button("Prediksi Produksi", type="primary"):
         errors = []
@@ -1078,7 +1105,7 @@ with tab_pred:
             with r1:
                 st.markdown(
                     f"""
-                    <div class="pred-card lr">
+                    <div class="pred-card">
                         <div class="pred-model">Linear Regression</div>
                         <div class="pred-number">{fmt_int(pred_lr)}</div>
                         <div class="pred-unit">ton padi</div>
@@ -1089,7 +1116,7 @@ with tab_pred:
             with r2:
                 st.markdown(
                     f"""
-                    <div class="pred-card rf">
+                    <div class="pred-card best">
                         <div class="pred-model">Random Forest (Model Terbaik)</div>
                         <div class="pred-number">{fmt_int(pred_rf)}</div>
                         <div class="pred-unit">ton padi</div>
@@ -1100,7 +1127,7 @@ with tab_pred:
             with r3:
                 st.markdown(
                     f"""
-                    <div class="pred-card diff">
+                    <div class="pred-card">
                         <div class="pred-model">Selisih Prediksi (|RF − LR|)</div>
                         <div class="pred-number">{fmt_int(selisih)}</div>
                         <div class="pred-unit">ton perbedaan antarmodel</div>
@@ -1113,7 +1140,7 @@ with tab_pred:
 # 6. KESIMPULAN & KETERBATASAN
 # ==============================================================================
 with tab_kesimpulan:
-    st.subheader("Jawaban Tiga Rumusan Masalah")
+    st.markdown('<div class="section-title">Jawaban Tiga Rumusan Masalah</div>', unsafe_allow_html=True)
     corr_target = df_clean[["Produksi", "Luas Panen", "Curah hujan", "Kelembapan", "Suhu rata-rata"]].corr()[
         "Produksi"
     ]
@@ -1122,11 +1149,11 @@ with tab_kesimpulan:
     with ck1:
         st.markdown(
             f"""
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>1. Korelasi terhadap Produksi</h4>
                 <p>
                     <strong>Luas Panen</strong> berkorelasi sangat kuat positif dengan produksi
-                    (<strong>r = {fmt_dec(corr_target['Luas Panen'], 2)}</strong>). Sebaliknya, faktor iklim tahunan
+                    (<strong>r = {fmt_dec(corr_target['Luas Panen'], 2)}</strong>). Faktor iklim tahunan
                     berkorelasi sangat lemah secara langsung: <strong>Curah hujan</strong> (<strong>r = {fmt_dec(corr_target['Curah hujan'], 2)}</strong>),
                     <strong>Kelembapan</strong> (<strong>r = {fmt_dec(corr_target['Kelembapan'], 2)}</strong>), dan
                     <strong>Suhu rata-rata</strong> (<strong>r = {fmt_dec(corr_target['Suhu rata-rata'], 2)}</strong>).
@@ -1138,7 +1165,7 @@ with tab_kesimpulan:
     with ck2:
         st.markdown(
             f"""
-            <div class="section-card green-soft">
+            <div class="editorial-card tinted">
                 <h4>2. Perbandingan Akurasi Model</h4>
                 <p>
                     <strong>Random Forest</strong> unggul tipis atas <strong>Linear Regression</strong> pada data uji:
@@ -1155,7 +1182,7 @@ with tab_kesimpulan:
     with ck3:
         st.markdown(
             f"""
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>3. Faktor Paling Dominan</h4>
                 <p>
                     Fitur <strong>Produksi_Lag1</strong> (produksi tahun sebelumnya) mendominasi keputusan model dengan
@@ -1167,14 +1194,14 @@ with tab_kesimpulan:
             unsafe_allow_html=True,
         )
 
-    st.subheader("Keterbatasan & Saran Pengembangan")
+    st.markdown('<div class="section-title">Keterbatasan &amp; Saran Pengembangan</div>', unsafe_allow_html=True)
     avg_1617 = float(df_clean[df_clean["Tahun"].isin([2016, 2017])]["Produktivitas"].mean())
     avg_lain = float(df_clean[~df_clean["Tahun"].isin([2016, 2017])]["Produktivitas"].mean())
     cl1, cl2 = st.columns(2)
     with cl1:
         st.markdown(
             f"""
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>Keterbatasan Penelitian</h4>
                 <ul>
                     <li><strong>Data uji terbatas:</strong> hanya 44 baris (20% dari 216), sehingga 3 anomali tahun 2018 berdampak besar pada metrik uji.</li>
@@ -1189,7 +1216,7 @@ with tab_kesimpulan:
     with cl2:
         st.markdown(
             """
-            <div class="section-card">
+            <div class="editorial-card">
                 <h4>Saran Pengembangan</h4>
                 <ul>
                     <li>Gunakan <strong>pembagian data berbasis waktu</strong> (<em>time-based split</em>) untuk evaluasi peramalan yang lebih realistis.</li>
@@ -1208,9 +1235,8 @@ with tab_kesimpulan:
 st.markdown(
     """
     <div class="app-footer">
-        <strong>Prediksi Produksi Padi di Pulau Sumatera (1993–2020)</strong> ·
-        Mata Kuliah Pembelajaran Mesin · Ikhsan (3-TI-C) ·
-        Sumber Data: Badan Pusat Statistik (BPS) &amp; BMKG
+        <span><strong>Prediksi Produksi Padi di Pulau Sumatera (1993–2020)</strong> · Mata Kuliah Pembelajaran Mesin · Ikhsan (3-TI-C)</span>
+        <span>Sumber Data: Badan Pusat Statistik (BPS) &amp; BMKG</span>
     </div>
     """,
     unsafe_allow_html=True,
