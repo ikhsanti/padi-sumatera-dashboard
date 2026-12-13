@@ -1,0 +1,17 @@
+# Lingkungan virtual & cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Rahasia & konfigurasi lokal
+.env
+.streamlit/secrets.toml
